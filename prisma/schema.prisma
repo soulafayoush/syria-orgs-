@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("مسؤول") // مسؤول, مشاهد, محرر
+  avatar    String?
+  isActive  Boolean  @default(true)
+  lastLogin DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  nameEn      String
+  type        String
+  sector      String
+  description String
+  headquarters String
+  establishedDate String
+  website     String
+  email       String
+  phone       String
+  status      String   @default("نشط")
+  logo        String?
+  governorate String?
+  address     String?
+  budget      Float?
+  staffCount  Int      @default(0)
+  projects    Project[]
+  employees   Employee[]
+  donations   Donation[]
+  reports     Report[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Project {
+  id               String   @id @default(cuid())
+  title            String
+  titleEn          String
+  description      String
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id])
+  sector           String
+  status           String   @default("قيد التنفيذ")
+  startDate        String
+  endDate          String?
+  budget           Float
+  spentBudget      Float    @default(0)
+  beneficiaries    Int      @default(0)
+  governorate      String
+  location         String?
+  partnerOrgs      String?
+  progress         Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Employee {
+  id              String   @id @default(cuid())
+  name            String
+  nameEn          String
+  position        String
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  email           String
+  phone           String
+  nationality     String
+  gender          String
+  startDate       String
+  contractType    String   @default("دائم")
+  status          String   @default("نشط")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Report {
+  id              String   @id @default(cuid())
+  title           String
+  description     String
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  type            String
+  status          String   @default("معلق")
+  filePath        String?
+  fileUrl         String?
+  date            String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Donation {
+  id              String   @id @default(cuid())
+  donorName       String
+  donorCountry    String
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  amount          Float
+  currency        String   @default("USD")
+  purpose         String
+  date            String
+  status          String   @default("مستلم")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Governorate {
+  id          String @id @default(cuid())
+  name        String
+  nameEn      String
+  region      String
+  population  Int
+  capital     String
+  description String
+  projects    Int     @default(0)
+  organizations Int   @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userName  String
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  createdAt DateTime @default(now())
+}
